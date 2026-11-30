@@ -209,3 +209,68 @@ The low bit of the first input byte determines which child is selected:
 
 **Important correction:** the selected root branch depends on the least-significant bit of the first character, not on whether the input length is odd or even.
 
+## 8. Enumerate the Tree Paths
+
+At each node, bit `0` follows the left child and bit `1` follows the right child. Reaching node `0` terminates that path. There were no cycles in the traversal.
+
+The following script reproduces the path counts:
+
+```bash
+python3 - <<'PY'
+import struct
+
+data = open("treecrypt", "rb").read()
+base = 0x7b1e0
+count = 530
+nodes = [
+    struct.unpack_from("<IHH", data, base + i * 8)
+    for i in range(count)
+]
+
+def walk(node, bits=None, active=None):
+    if bits is None:
+        bits = []
+    if active is None:
+        active = set()
+
+    if node == 0:
+        return [bits]
+    if node in active:
+        raise RuntimeError(f"Cycle detected at node {node}")
+
+    _, left, right = nodes[node]
+    active = active | {node}
+    paths = []
+    paths.extend(walk(left, bits + [0], active))
+    paths.extend(walk(right, bits + [1], active))
+    return paths
+
+for name, root in (("left", 251), ("right", 466)):
+    paths = walk(root)
+    print(f"{name} root {root}: {len(paths)} terminal paths")
+    print("Path lengths:", sorted({len(path) for path in paths}))
+PY
+```
+
+Observed results:
+
+```text
+left root 251: 524 terminal paths
+right root 466: 6 terminal paths
+```
+
+The recovered key starts with `d`. ASCII `d` is `0x64`, whose least-significant bit is `0`, so the valid key follows the left branch, rooted at node `251`.
+
+## 9. Build Candidate Licence Keys
+
+The tree reveals constraints on individual input bits. A path does not necessarily determine every bit of the 12-byte input. For each terminal path, the solver therefore:
+
+1. Adds the first-character branch bit to the path bits.
+2. Places those bits into a 12-byte bit mask, using least-significant-bit-first order within each byte.
+3. For each byte, chooses a printable ASCII character (`0x20`–`0x7e`) matching the known bits.
+4. Prefers `A` when it satisfies the constraints, then the closest printable character to `A`.
+5. Runs the binary with the generated 12-character candidate.
+6. Stops when the program no longer prints `Invalid licence key.`
+
+This is a constrained candidate search, not a brute-force search over every possible 12-character string.
+
