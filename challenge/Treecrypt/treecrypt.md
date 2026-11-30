@@ -394,7 +394,7 @@ Observed successful result:
 ```text
 [+] SUCCESS!
 [+] Candidate: b'd3pth_f1rst!'
-Licence key: Licence: HTB{tr33_cr4wl1ng_4nd_k3y_hunt1ng_ftw}
+Licence key: Licence: HTB{XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX}
 
 [+] Total candidates tested: 142
 ```
@@ -410,7 +410,7 @@ d3pth_f1rst!
 **Flag:**
 
 ```text
-HTB{tr33_cr4wl1ng_4nd_k3y_hunt1ng_ftw}
+HTB{XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX}
 ```
 
 The binary accepted the recovered licence key, decrypted the 48-byte licence text, and printed the flag.
