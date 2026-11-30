@@ -274,3 +274,168 @@ The tree reveals constraints on individual input bits. A path does not necessari
 
 This is a constrained candidate search, not a brute-force search over every possible 12-character string.
 
+
+
+## 10. Automated Solver
+
+Run the following script from the directory containing `treecrypt`:
+
+```bash
+cat > solve.py <<'PY'
+import struct
+import subprocess
+
+BINARY = "./treecrypt"
+TABLE_BASE = 0x7b1e0
+NODE_COUNT = 530
+ROOT_NODE = 493
+INPUT_BYTES = 12
+
+# Read the embedded tree: uint32 value, uint16 left, uint16 right.
+data = open(BINARY, "rb").read()
+nodes = [
+    struct.unpack_from("<IHH", data, TABLE_BASE + i * 8)
+    for i in range(NODE_COUNT)
+]
+
+
+def get_paths(node, path=None, active=None):
+    """Return all bit paths from node to terminal node 0."""
+    if path is None:
+        path = []
+    if active is None:
+        active = set()
+
+    if node == 0:
+        return [path]
+    if node in active:
+        raise RuntimeError(f"Cycle detected at node {node}")
+
+    _, left, right = nodes[node]
+    active = active | {node}
+
+    paths = []
+    paths.extend(get_paths(left, path + [0], active))
+    paths.extend(get_paths(right, path + [1], active))
+    return paths
+
+
+left_root, right_root = nodes[ROOT_NODE][1:3]
+roots = (left_root, right_root)
+seen = set()
+tested = 0
+
+for first_bit, root in enumerate(roots):
+    for path in get_paths(root):
+        # The validator derives at most 96 input bits (12 bytes).
+        bits = [first_bit] + path[: INPUT_BYTES * 8 - 1]
+
+        masks = [0] * INPUT_BYTES
+        values = [0] * INPUT_BYTES
+
+        for position, bit in enumerate(bits):
+            byte_index = position // 8
+            bit_index = position % 8
+            masks[byte_index] |= 1 << bit_index
+            if bit:
+                values[byte_index] |= 1 << bit_index
+
+        candidate = bytearray()
+        valid = True
+
+        for index in range(INPUT_BYTES):
+            options = [
+                char
+                for char in range(0x20, 0x7F)
+                if (char & masks[index]) == values[index]
+            ]
+
+            if not options:
+                valid = False
+                break
+
+            # Prefer 'A'; otherwise choose the closest printable character.
+            options.sort(key=lambda char: (char != ord("A"), abs(char - ord("A"))))
+            candidate.append(options[0])
+
+        if not valid:
+            continue
+
+        candidate = bytes(candidate)
+        if candidate in seen:
+            continue
+        seen.add(candidate)
+
+        result = subprocess.run(
+            [BINARY],
+            input=candidate + b"\n",
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+            check=False,
+        )
+        tested += 1
+
+        if b"Invalid licence key." not in result.stdout:
+            print("[+] SUCCESS")
+            print("[+] Candidate:", candidate.decode("ascii", errors="replace"))
+            print(result.stdout.decode("utf-8", errors="replace"))
+            print(f"[+] Unique candidates tested: {tested}")
+            raise SystemExit(0)
+
+print(f"[-] No valid candidate found after {tested} tests")
+raise SystemExit(1)
+PY
+
+python3 solve.py
+```
+
+Observed successful result:
+
+```text
+[+] SUCCESS!
+[+] Candidate: b'd3pth_f1rst!'
+Licence key: Licence: HTB{tr33_cr4wl1ng_4nd_k3y_hunt1ng_ftw}
+
+[+] Total candidates tested: 142
+```
+
+## 11. Recovered Credentials and Flag
+
+**Licence key:**
+
+```text
+d3pth_f1rst!
+```
+
+**Flag:**
+
+```text
+HTB{tr33_cr4wl1ng_4nd_k3y_hunt1ng_ftw}
+```
+
+The binary accepted the recovered licence key, decrypted the 48-byte licence text, and printed the flag.
+
+## 12. Final Attack / Reversing Chain
+
+1. Extracted the password-protected challenge archive and identified the stripped x86-64 ELF.
+2. Checked binary protections and located the `main()` function through string cross-references.
+3. Followed the validation routine and identified the 48-byte XOR decryption and `HTB{` plaintext check.
+4. Identified the ChaCha20-style keystream routine from its `expand 32-byte k` constant and quarter-round rotations (`16, 12, 8, 7`).
+5. Parsed the embedded 530-node tree and identified root node `493` with children `251` and `466`.
+6. Enumerated terminal paths and translated path bits into printable input-byte constraints.
+7. Tested 142 unique candidates and recovered `d3pth_f1rst!`.
+8. Decrypted the licence and retrieved `HTB{XXXXXXXXXXXXXXXXXXXXXXXXXX}`.
+
+## 13. Key Takeaways
+
+- Stripped binaries can still be analysed using strings, cross-references, disassembly, and data-section inspection.
+- A familiar cryptographic constant or round function can quickly reveal the cipher family.
+- Inspect data structures carefully; parsing only 512 nodes missed valid child indices up to 529.
+- Tree traversal can turn a huge key space into a manageable set of bit constraints.
+- Validate suspicious strings and constants by tracing how the program uses them.
+
+---
+
+**Challenge:** Treecrypt  
+**Category:** Reversing  
+**Status:** Solved
