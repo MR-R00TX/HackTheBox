@@ -561,7 +561,7 @@ The remote exploit successfully redirected execution to `escape_plan()` and retr
 > [!success] Challenge Completed
 
 ```
-HTB{3sc4p3_fr0m_4b0v3}
+
 ```
 
 ## 12. Key Takeaways
