@@ -173,4 +173,145 @@ The binary contains a function that reads `flag.txt`. This suggests a possible R
 
 
 
+## 5. Main Function Analysis
+
+Disassemble the main function:
+
+```
+objdump -d -M intel --disassemble=main labyrinth
+```
+
+Important instructions:
+
+```
+0000000000401405 <main>:
+
+401405: push rbp
+401406: mov rbp,rsp
+401409: sub rsp,0x30
+```
+
+The function reserves `0x30` bytes (48 bytes) for local stack storage.
+
+### 5.1 Door Selection
+
+The program allocates memory and reads the first input:
+
+```
+401544: mov edi,0x10
+401549: call malloc@plt
+
+401565: call fgets@plt
+```
+
+The first input is checked using `strncmp()`.
+
+```
+40157d: call strncmp@plt
+...
+401599: call strncmp@plt
+```
+
+From the `.rodata` section, the accepted values are:
+
+```
+69
+069
+```
+
+Inspect the relevant strings:
+
+```
+objdump -s -j .rodata labyrinth
+```
+
+The correct door selection is:
+
+```
+69
+```
+
+### 5.2 Identifying the Buffer Overflow
+
+The important instructions:
+
+```
+4015c2: mov rdx,QWORD PTR [stdin]
+4015c9: lea rax,[rbp-0x30]
+4015cd: mov esi,0x44
+4015d5: call fgets@plt
+```
+
+Analysis:
+
+- Buffer location: `[rbp-0x30]`
+    
+- Buffer allocation: 48 bytes
+    
+- `fgets()` size argument: `0x44` (68 bytes)
+    
+- Maximum input characters: 67 bytes, plus the terminating null byte.
+    
+
+The input can therefore overflow the 48-byte buffer.
+
+### 5.3 Calculating the Return Address Offset
+
+Stack layout:
+
+```
++---------------------------+
+|       Return Address      |  8 bytes
++---------------------------+
+|         Saved RBP         |  8 bytes
++---------------------------+
+|                           |
+|       Local Buffer        | 48 bytes
+|                           |
++---------------------------+
+```
+
+Calculation:
+
+```
+Buffer Size = 48 bytes
+Saved RBP   =  8 bytes
+-----------------------
+RIP Offset  = 56 bytes
+```
+
+Therefore:
+
+```
+Offset = 56
+```
+
+## 6. Identifying the Win Function
+
+Disassemble `escape_plan()`:
+
+```
+objdump -d -M intel --disassemble=escape_plan labyrinth
+```
+
+Function address:
+
+```
+0x401255
+```
+
+Important assembly:
+
+```
+401255: push rbp
+401256: mov rbp,rsp
+401259: sub rsp,0x10
+```
+
+The function opens the flag file:
+
+
+
+
+
 
