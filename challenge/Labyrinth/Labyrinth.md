@@ -101,3 +101,76 @@ checksec --file=labyrinth
 ```
 
 **Protection Results:**
+
+
+
+
+|Protection|Status|
+|---|---|
+|RELRO|Full RELRO|
+|Stack Canary|Disabled|
+|NX|Enabled|
+|PIE|Disabled|
+
+> [!important] Security Observations
+> 
+> - No Stack Canary: Stack corruption is not detected by a canary.
+>     
+> - NX Enabled: Stack execution is prevented.
+>     
+> - No PIE: Binary function addresses remain fixed.
+>     
+> - Full RELRO: GOT overwrite is not a suitable approach here.
+>     
+
+## 4. Binary Reconnaissance
+
+Inspect available symbols:
+
+```
+nm -n labyrinth
+```
+
+Important functions:
+
+```
+0000000000401255 T escape_plan
+0000000000401325 T read_num
+000000000040137b T banner
+00000000004013ae T setup
+0000000000401405 T main
+```
+
+The most interesting function is:
+
+```
+escape_plan = 0x401255
+```
+
+Inspect available strings:
+
+```
+strings -n 4 labyrinth
+```
+
+Interesting strings:
+
+```
+Congratulations on escaping!
+Here is a sacred spell to help you continue your journey:
+
+./flag.txt
+
+Select door:
+
+Would you like to change the door you chose?
+
+Fly like a bird and be free!
+```
+
+The binary contains a function that reads `flag.txt`. This suggests a possible Ret2Win attack.
+
+
+
+
+
