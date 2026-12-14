@@ -258,3 +258,61 @@ finally:
 Step 2 - Execute the Script
 
 Run the automation:
+
+
+python3 lucky_dice.py
+
+The script automatically processes all rounds without requiring manual input.
+
+Step 3 - Successful Execution
+
+The output confirms that the automation successfully completed all 100 rounds.
+
+Example:
+
+[+] Game started!
+
+[+] Round 001/100: Player 9 | Score 9
+[+] Round 002/100: Player 6 | Score 19
+[+] Round 003/100: Player 2 | Score 29
+[+] Round 004/100: Player 8 | Score 34
+
+...
+
+[+] Round 098/100: Player 11 | Score 717
+[+] Round 099/100: Player 5 | Score 741
+[+] Round 100/100: Player 5 | Score 741
+
+[+] All 100 answers sent. Waiting for flag...
+
+Yes.. Correct!
+
+Nice job!
+Here is your prize:
+HTB{r0LL1ng-1n-t43_D33P-b0t_n3T-cRe4t10n}
+
+4. Flag
+
+HTB{r0LL1ng-1n-t43_D33P-b0t_n3T-cRe4t10n}
+
+5. Key Takeaways
+
+This challenge demonstrates several useful concepts:
+
+Python source code analysis.
+
+TCP socket programming.
+
+Automated interaction with remote services.
+
+Parsing server responses using regular expressions.
+
+Calculating results dynamically.
+
+Understanding Python sorting and tie-breaking behavior.
+
+Handling strict input timeouts.
+
+The main lesson is that understanding the target application's logic can be more effective than trying to interact with it manually.
+
+Challenge Status: SOLVED - 100/100 Rounds Completed.
