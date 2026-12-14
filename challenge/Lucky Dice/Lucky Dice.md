@@ -1,92 +1,78 @@
-HTB - Lucky Dice
+# HTB - Lucky Dice
 
-Challenge Information
+## Challenge Information
 
-Field
+| Field      | Details                |
+| ---------- | ---------------------- |
+| Platform   | Hack The Box           |
+| Challenge  | Lucky Dice             |
+| Category   | Misc                   |
+| Difficulty | Very Easy              |
+| Author     | gramthanos             |
+| Target     | `46.101.101.203:31969` |
+| Status     | Solved                 |
 
-Details
-
-Platform
-
-Hack The Box
-
-Challenge
-
-Lucky Dice
-
-Category
-
-Misc
-
-Difficulty
-
-Very Easy
-
-Author
-
-gramthanos
-
-Target
-
-46.101.101.203:31969
-
-Status
-
-Solved
-
-1. Challenge Overview
+## 1. Challenge Overview
 
 The challenge presents a dice game where multiple players roll dice, and the player with the highest total score wins each round.
 
-The objective is to correctly identify the winner across 100 consecutive rounds to receive the flag.
+The objective is to correctly identify the winner across **100 consecutive rounds** to receive the flag.
 
 At first glance, the game seems simple. However, the challenge introduces a strict input timeout of only 0.3 seconds, making manual interaction impractical.
 
 The solution is to analyze the provided Python source code and automate the game using Python sockets.
 
-2. Source Code Analysis
+## 2. Source Code Analysis
 
 After downloading and extracting the challenge archive, we find:
 
+```text
 misc_lucky_dice/
 └── challenge.py
+```
 
 The important variables are:
 
+```python
 rounds = 100
 player_nr = random.randint(8, 13)
 timeout = 0.3
+```
 
 This tells us:
 
-There are 100 rounds.
+- There are 100 rounds.
+- The number of players is randomly selected between 8 and 13.
+- We have only 0.3 seconds to submit each answer.
 
-The number of players is randomly selected between 8 and 13.
-
-We have only 0.3 seconds to submit each answer.
-
-Dice Generation
+### Dice Generation
 
 The number of dice increases with every round:
 
+```python
 dice_nr = rnd * 2 + 2
+```
 
 Each player rolls the generated number of dice, and their results are added together:
 
+```python
 dice_res[rpd] = int(random.randint(1, 6))
 dice_list.append(dice_res[rpd])
 dice_sum[rp] += dice_res[rpd]
+```
 
 Most importantly, the server displays every player's dice results before asking us to identify the winner.
 
-Winner Calculation
+### Winner Calculation
 
 The original challenge calculates the winner using:
 
+```python
 result = sorted(
     dice_sum.items(),
     key=lambda x: x[1]
 )[-1][0][1].split('_')[1]
+```
 
 This selects the player with the highest total score.
 
@@ -94,52 +80,51 @@ Since Python sorting is stable and players are inserted in ascending order, the 
 
 We can reproduce this logic with:
 
-
+```python
 winner = max(scores, key=lambda p: (scores[p], p))
+```
 
-Input Timeout
+### Input Timeout
 
 The most important part is:
 
+```python
 start = time.time()
 answer = input('> ')
 
 if time.time() - start > timeout:
     print("Mate... your are too slow!")
     return False
+```
 
 The timer starts immediately after the player list is printed.
 
 This means we should send our calculated answer as soon as the server displays:
 
+```text
 Who wins this round?
+```
 
 The answer is buffered by the socket before the server reaches its input operation.
 
-3. Exploitation - Python Socket Automation
+## 3. Exploitation - Python Socket Automation
 
 Instead of playing manually, we create a Python client that:
 
-Connects to the remote challenge server.
+1. Connects to the remote challenge server.
+2. Starts the game.
+3. Reads each player's dice results.
+4. Calculates the total score for every player.
+5. Determines the winner.
+6. Sends the answer automatically.
+7. Repeats the process for all 100 rounds.
+8. Receives the final flag.
 
-Starts the game.
+### Step 1 - Create the Exploit Script
 
-Reads each player's dice results.
+Create a file named `lucky_dice.py`:
 
-Calculates the total score for every player.
-
-Determines the winner.
-
-Sends the answer automatically.
-
-Repeats the process for all 100 rounds.
-
-Receives the final flag.
-
-Step 1 - Create the Exploit Script
-
-Create a file named lucky_dice.py:
-
+```python
 #!/usr/bin/env python3
 
 import socket
@@ -254,22 +239,25 @@ except Exception as e:
 finally:
     stream.close()
     sock.close()
+```
 
-Step 2 - Execute the Script
+### Step 2 - Execute the Script
 
 Run the automation:
 
-
+```bash
 python3 lucky_dice.py
+```
 
 The script automatically processes all rounds without requiring manual input.
 
-Step 3 - Successful Execution
+### Step 3 - Successful Execution
 
 The output confirms that the automation successfully completed all 100 rounds.
 
 Example:
 
+```text
 [+] Game started!
 
 [+] Round 001/100: Player 9 | Score 9
@@ -290,29 +278,26 @@ Yes.. Correct!
 Nice job!
 Here is your prize:
 HTB{r0LL1ng-1n-t43_D33P-b0t_n3T-cRe4t10n}
+```
 
-4. Flag
+## 4. Flag
 
+```text
 HTB{r0LL1ng-1n-t43_D33P-b0t_n3T-cRe4t10n}
+```
 
-5. Key Takeaways
+## 5. Key Takeaways
 
 This challenge demonstrates several useful concepts:
 
-Python source code analysis.
-
-TCP socket programming.
-
-Automated interaction with remote services.
-
-Parsing server responses using regular expressions.
-
-Calculating results dynamically.
-
-Understanding Python sorting and tie-breaking behavior.
-
-Handling strict input timeouts.
+- Python source code analysis.
+- TCP socket programming.
+- Automated interaction with remote services.
+- Parsing server responses using regular expressions.
+- Calculating results dynamically.
+- Understanding Python sorting and tie-breaking behavior.
+- Handling strict input timeouts.
 
 The main lesson is that understanding the target application's logic can be more effective than trying to interact with it manually.
 
-Challenge Status: SOLVED - 100/100 Rounds Completed.
+**Challenge Status: SOLVED - 100/100 Rounds Completed.**
