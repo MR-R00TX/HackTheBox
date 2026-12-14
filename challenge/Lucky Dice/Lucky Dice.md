@@ -277,13 +277,13 @@ Yes.. Correct!
 
 Nice job!
 Here is your prize:
-HTB{r0LL1ng-1n-t43_D33P-b0t_n3T-cRe4t10n}
+HTB{r0LL1ng-1n-t43_D33P-b0t_n3Txxxxxxxxxxxxxx}
 ```
 
 ## 4. Flag
 
 ```text
-HTB{r0LL1ng-1n-t43_D33P-b0t_n3T-cRe4t10n}
+HTB{r0LL1ng-1n-t43_D33P-b0t_n3T-xxxxxxxxxxxxx}
 ```
 
 ## 5. Key Takeaways
