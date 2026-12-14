@@ -93,3 +93,168 @@ This selects the player with the highest total score.
 Since Python sorting is stable and players are inserted in ascending order, the last player wins when multiple players have the same score.
 
 We can reproduce this logic with:
+
+
+winner = max(scores, key=lambda p: (scores[p], p))
+
+Input Timeout
+
+The most important part is:
+
+start = time.time()
+answer = input('> ')
+
+if time.time() - start > timeout:
+    print("Mate... your are too slow!")
+    return False
+
+The timer starts immediately after the player list is printed.
+
+This means we should send our calculated answer as soon as the server displays:
+
+Who wins this round?
+
+The answer is buffered by the socket before the server reaches its input operation.
+
+3. Exploitation - Python Socket Automation
+
+Instead of playing manually, we create a Python client that:
+
+Connects to the remote challenge server.
+
+Starts the game.
+
+Reads each player's dice results.
+
+Calculates the total score for every player.
+
+Determines the winner.
+
+Sends the answer automatically.
+
+Repeats the process for all 100 rounds.
+
+Receives the final flag.
+
+Step 1 - Create the Exploit Script
+
+Create a file named lucky_dice.py:
+
+#!/usr/bin/env python3
+
+import socket
+import re
+import sys
+
+HOST = "46.101.101.203"
+PORT = 31969
+ROUNDS = 100
+
+sock = socket.create_connection((HOST, PORT), timeout=10)
+sock.settimeout(10)
+
+stream = sock.makefile("rb")
+
+
+def read_until(marker):
+    data = bytearray()
+
+    while not data.endswith(marker):
+        ch = stream.read(1)
+
+        if not ch:
+            raise ConnectionError("Server closed connection")
+
+        data.extend(ch)
+
+    return bytes(data)
+
+
+try:
+    # Start the game
+    read_until(b"> ")
+    sock.sendall(b"1\n")
+
+    print("[+] Game started!")
+
+    for rnd in range(1, ROUNDS + 1):
+
+        scores = {}
+
+        # Read player dice results
+        while True:
+
+            line = stream.readline()
+
+            if not line:
+                raise ConnectionError(
+                    "Connection closed unexpectedly"
+                )
+
+            match = re.match(
+                rb"Player\s+(\d+):\s*(.*)",
+                line
+            )
+
+            if match:
+                player = int(match.group(1))
+
+                dice = [
+                    int(x)
+                    for x in match.group(2).split()
+                ]
+
+                scores[player] = sum(dice)
+
+            # Calculate the winner as soon as the question appears
+            if b"Who wins this round?" in line:
+
+                # Highest score wins.
+                # Last player wins in case of a tie.
+                winner = max(
+                    scores,
+                    key=lambda p: (scores[p], p)
+                )
+
+                # Submit the answer
+                sock.sendall(
+                    f"{winner}\n".encode()
+                )
+
+                print(
+                    f"[+] Round {rnd:03}/{ROUNDS}: "
+                    f"Player {winner} | "
+                    f"Score {scores[winner]}",
+                    flush=True
+                )
+
+                break
+
+    print(
+        "\n[+] All 100 answers sent. Waiting for flag...\n"
+    )
+
+    # Receive final server response
+    while True:
+
+        line = stream.readline()
+
+        if not line:
+            break
+
+        print(
+            line.decode(errors="replace"),
+            end="",
+            flush=True
+        )
+
+except Exception as e:
+    print(f"\n[!] Error: {e}")
+
+finally:
+    stream.close()
+    sock.close()
+
+Step 2 - Execute the Script
+
+Run the automation:
