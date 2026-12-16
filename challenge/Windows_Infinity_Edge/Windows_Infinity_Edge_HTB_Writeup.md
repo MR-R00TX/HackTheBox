@@ -280,7 +280,7 @@ That cleanup did not undo the already-started thread in `explorer.exe`, and it d
 ## 10. Flag
 
 ```text
-HTB{F1n4lly_y0u_cr0ss3d_th3_edg3!}
+HTB{XXXXXXXXXXXXXXXXXXXXXXXX}
 ```
 
 ## Key takeaways
