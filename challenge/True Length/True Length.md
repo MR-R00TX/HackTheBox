@@ -27,7 +27,7 @@ tags:
 # HTB - True Length (Medium)
 
 > [!success] Challenge Solved  
-> **Flag:** `HTB{trunc4t3d_buffs_k33p_th3_r34l_l3ngth_6e2c91}`
+> **Flag:** `HTB{xxxxxxxxxxxxxxxxxxxxxxxxx}`
 
 ## 1. Challenge Information
 
