@@ -84,3 +84,105 @@ Observed protections:
 
 Because NX is enabled, use ROP rather than traditional stack shellcode.
 
+## 3. Understanding the Vulnerability
+
+Inspect the source:
+
+```
+grep -n -A45 -B10 -E 'socketpair|fork|dup2|normalize_action|receive_packet|int main' true_length.c
+```
+
+Important source code:
+
+```
+#define STORED_BYTES 256
+#define MAX_PACKET 512
+
+struct packet_state {
+    unsigned char packet[256];
+    int (*pie_anchor)(void);
+    int (*libc_anchor)(const char *);
+    unsigned char tail[256];
+};
+
+static struct packet_state state;
+```
+
+The application receives packets using:
+
+```
+ssize_t reported = recv(
+    channel[1],
+    state.packet,
+    STORED_BYTES,
+    MSG_TRUNC
+);
+```
+
+The important detail is:
+
+```
+MSG_TRUNC
+```
+
+With this flag, `recv()` can return the original packet length even though only 256 bytes are stored in the destination buffer.
+
+The program then returns this length:
+
+```
+return (size_t)reported;
+```
+
+### The Information Leak
+
+The preview functionality uses:
+
+```
+write(STDOUT_FILENO, state.packet, reported);
+```
+
+It writes the reported length, not the actual number of bytes stored in `state.packet`.
+
+Therefore, sending a packet longer than 256 bytes causes the application to disclose adjacent global memory.
+
+The adjacent global variables are:
+
+```
+state.pie_anchor = &main;
+state.libc_anchor = &puts;
+```
+
+These pointers provide the information needed to defeat PIE and libc ASLR.
+
+### The Stack Buffer Overflow
+
+The vulnerable function:
+
+```
+static void normalize_packet(size_t reported_length) {
+    unsigned char normalized[128];
+
+    if (reported_length <= 256) {
+        puts(...);
+        return;
+    }
+
+    memcpy(normalized, state.packet, reported_length);
+
+    printf("normalized %zu bytes\n", reported_length);
+}
+```
+
+The destination buffer is only 128 bytes:
+
+```
+unsigned char normalized[128];
+```
+
+But the `memcpy()` length is controlled indirectly by the received packet length.
+
+This creates a stack-based buffer overflow.
+
+
+
+
