@@ -184,5 +184,61 @@ But the `memcpy()` length is controlled indirectly by the received packet length
 This creates a stack-based buffer overflow.
 
 
+## 4. Binary Analysis
+
+Check the binary architecture:
+
+```
+file ./true-length
+```
+
+Inspect the relevant disassembly:
+
+```
+objdump -d -M intel ./true-length | less
+```
+
+The important function addresses from the original stripped binary:
+
+|Function|Binary Offset|
+|---|---|
+|`normalize_packet`|`0x1522`|
+|`receive_packet`|`0x15aa`|
+|`preview_packet`|`0x16fc`|
+|`normalize_action`|`0x176a`|
+|`main`|`0x17f0`|
+
+### Finding the RIP Offset
+
+The vulnerable function has this stack setup:
+
+```
+push rbp
+mov rbp, rsp
+sub rsp, 0x90
+```
+
+The local buffer starts at:
+
+```
+[rbp-0x80]
+```
+
+Therefore:
+
+- Buffer size: 128 bytes
+    
+- Saved RBP offset: 128
+    
+- Saved RIP offset: 136
+    
+
+Our return address overwrite offset is:
+
+```
+offset = 136
+```
+
+
 
 
