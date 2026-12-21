@@ -108,3 +108,44 @@ objdump -d -M intel --disassemble=submit_score last_call
 It accepts slot 10 and reads exactly 48 raw bytes into the selected slot.
 
 This creates an out-of-bounds read and write vulnerability.
+
+
+4. Understanding the Global Memory Layout
+
+Inspect the global variable:
+
+nm -CS last_call | grep cabinet
+
+Output:
+
+00000000000d31e0 0000000000000230 b cabinet
+
+Each leaderboard entry occupies 0x30 (48) bytes.
+
+Ten entries occupy:
+
+10 * 0x30 = 0x1e0
+
+Therefore, slot 10 begins at:
+
+cabinet + 0x1e0
+
+The adjacent memory contains important state:
+
+Offset
+
+Purpose
+
++0x1e0
+
+Closing-time trigger
+
++0x1e8
+
+Function pointer
+
++0x1f0
+
+Adjacent cleared memory
+
+
