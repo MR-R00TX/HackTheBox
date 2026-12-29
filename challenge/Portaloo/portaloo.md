@@ -399,7 +399,7 @@ This challenge demonstrates several important binary exploitation concepts:
 
 ---
 
-**Author:** MD Monirul Islam (MD.MUNNA)  
+**Author:**  MD.MUNNA 
 **GitHub:** [MR-R00TX](https://github.com/MR-R00TX)  
 **Focus:** Binary Exploitation | Red Teaming | CTF | Penetration Testing
 
