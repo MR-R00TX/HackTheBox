@@ -22,7 +22,7 @@ Bobby's Bistro is a Flask application with a chat feature, user profiles, and ad
 **Flag:**
 
 ```text
-HTB{0c2f5f137242fca4a57fbf107ef16d3e}
+HTB{0c2f5f137XXXXXXXXXXXXXXXXXXXXXXX}
 ```
 
 ---
