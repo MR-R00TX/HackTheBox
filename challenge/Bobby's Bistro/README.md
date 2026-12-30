@@ -18,3 +18,36 @@ Bobby's Bistro is a Flask application with a chat feature, user profiles, and ad
 4. The application trusts that JWKS when validating RS256 JWTs, allowing a forged administrator token signed with an attacker-controlled RSA key.
 5. The administrator announcement endpoint passes user-controlled Markdown output into Chameleon's `PageTemplate`, resulting in server-side Python expression evaluation.
 6. The template expression reads `/flag.txt`.
+
+**Flag:**
+
+```text
+HTB{0c2f5f137242fca4a57fbf107ef16d3e}
+```
+
+---
+
+## 1. Reconnaissance
+
+The supplied archive contained a Flask application. The most relevant files were:
+
+- `app.py` — application routes and business logic.
+- `auth.py` — JWT key generation and validation.
+- `models.py` — SQLAlchemy models.
+- `bot.py` — administrator bot behaviour.
+- `templates/admin/index.pt` — administrator announcement form.
+- `Dockerfile` — container build configuration.
+
+The target was serving plain HTTP on the supplied port. HTTPS returned a TLS version error, so the target base URL was set to:
+
+```bash
+export BASE="http://154.57.164.77:44348"
+```
+
+The source showed that `/profile` used an unsafe SQL expression:
+
+```python
+user_data = (
+    db.session.query(User).filter(text("token='{}'".format(token))).all()
+)
+```
