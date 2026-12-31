@@ -51,3 +51,32 @@ user_data = (
     db.session.query(User).filter(text("token='{}'".format(token))).all()
 )
 ```
+
+
+```
+
+The chat upload code also joined the supplied filename directly to the upload directory:
+
+```python
+attachments=UPLOADS_DIR + "/" + file.filename
+
+if file.filename:
+    file.save(UPLOADS_DIR + "/" + file.filename)
+```
+
+No filename normalization or path containment check was visible.
+
+Finally, the administrator announcement route rendered Markdown output as a Chameleon page template:
+
+```python
+content = markdown.markdown(request.form.get("announcement"))
+
+if content:
+    for i in '$#{}"_.':
+        content = content.replace(i, "")
+
+tpl = PageTemplate(content)
+res = tpl.render()
+```
+
+This was a potential server-side template injection point.
