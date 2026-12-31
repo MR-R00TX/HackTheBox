@@ -80,3 +80,26 @@ res = tpl.render()
 ```
 
 This was a potential server-side template injection point.
+
+## 2. Register and log in
+
+Create a normal account and save the authentication cookie:
+
+```bash
+USER="munna_$(date +%s)"
+PASS="BistroTest_2026"
+
+printf '[+] Username: %s\n' "$USER"
+
+curl -sS -i -c /tmp/bobby.cookies -b /tmp/bobby.cookies \
+  "$BASE/register" \
+  --data-urlencode "username=$USER" \
+  --data-urlencode "password=$PASS"
+
+curl -sS -i -c /tmp/bobby.cookies -b /tmp/bobby.cookies \
+  "$BASE/login" \
+  --data-urlencode "username=$USER" \
+  --data-urlencode "password=$PASS"
+```
+
+The login response set an `auth_token` cookie and redirected to `/chat`.
