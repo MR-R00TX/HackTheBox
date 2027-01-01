@@ -171,3 +171,103 @@ These blocks reconstruct fragments of the actual VBScript.
 
 Importantly, `Execute d` should not be run. Instead, decode the arrays and save their resulting strings for static analysis.
 
+
+## 5. Fourth Layer - Nested Chr() Expressions
+
+After decoding the arrays, additional `Chr()` expressions remain.
+
+For example:
+
+```
+Chr((201*185)mod 256)
+Chr((228*153)mod 256)
+Chr(97)
+```
+
+Decode these expressions using the same multiplication and modulo technique.
+
+The reconstructed script reveals the underlying functionality:
+
+1. Read the Windows computer name.
+    
+2. Convert the computer name into Base64.
+    
+3. Create three regular expression validation patterns.
+    
+4. Check whether the Base64-encoded computer name matches all three patterns.
+    
+5. Display `Correct!` when all conditions are satisfied.
+    
+
+## 6. Fifth Layer - Regex Analysis
+
+The important part of the challenge is the three regular expression patterns.
+
+Each pattern contains 36 character classes.
+
+For example, the first three positions are:
+
+```
+Pattern 1:
+[MSy][FfK][ERT]
+
+Pattern 2:
+[{Sp][F7H][R1t]
+
+Pattern 3:
+[WoS][cFe][_yR]
+```
+
+Each position allows multiple possible characters.
+
+However, the correct character must appear in all three character classes at the same position.
+
+For the first position:
+
+```
+Pattern 1: M S y
+Pattern 2: { S p
+Pattern 3: W o S
+
+Common character: S
+```
+
+Repeating this process for all 36 positions reconstructs the hidden Base64 string.
+
+## 7. Recover the Base64 String
+
+The reconstructed string is:
+
+```
+SFRCe1NjUjRNQkwzRF9WQl9TY3IxUFQxTkd9
+```
+
+Decode it using Python:
+
+```
+python3 -c "import base64; print(base64.b64decode('SFRCe1NjUjRNQkwzRF9WQl9TY3IxUFQxTkd9').decode())"
+```
+
+## 8. Final Flag
+
+```
+HTB{ScR4MBL3D_VB_Scr1PT1NG}
+```
+
+## 9. Key Takeaways
+
+- Basic VBScript reverse engineering.
+    
+- Understanding `Chr()`-based obfuscation.
+    
+- Base64 decoding.
+    
+- Reversing arithmetic-based array encoding.
+    
+- Static analysis of suspicious scripts.
+    
+- Extracting hidden information through regular expression intersection.
+    
+
+**Challenge Completed!**
+
