@@ -47,3 +47,59 @@ head -c 500 payload.vbs
 The file is an ASCII text file containing a large, obfuscated VBScript payload.
 
 **Note:** Do not execute the suspicious VBS file. All analysis can be performed statically.
+
+
+## 2. First Layer - Chr() Decoding
+
+The initial obfuscation uses VBScript `Chr()` expressions.
+
+For example:
+
+```
+Chr((211*95)mod 256)
+Chr((187*169)mod 256)
+Chr(109)
+```
+
+These expressions generate characters using multiplication and modulo operations.
+
+The decoding formula is:
+
+```
+decoded = (number1 * number2) % 256
+```
+
+For direct character values:
+
+```
+decoded = number % 256
+```
+
+A Python script can decode these expressions without executing the VBScript:
+
+```
+import re
+
+data = open("payload.vbs").read()
+
+def decode(m):
+    if m.group(3):
+        value = int(m.group(3))
+    else:
+        value = (int(m.group(1)) * int(m.group(2))) % 256
+
+    return '"' + chr(value).replace('"', '""') + '"'
+
+data = re.sub(
+    r'Chr\(\s*\(\s*(\d+)\s*\*\s*(\d+)\s*\)\s*mod\s*256\s*\)|Chr\(\s*(\d+)\s*\)',
+    decode,
+    data,
+    flags=re.I
+)
+
+open("stage1.vbs", "w").write(data)
+```
+
+After decoding, the script reveals a Base64-encoded string stored in `A.text`.
+
+
