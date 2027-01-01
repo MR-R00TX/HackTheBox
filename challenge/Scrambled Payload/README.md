@@ -245,13 +245,13 @@ SFRCe1NjUjRNQkwzRF9WQl9TY3IxUFQxTkd9
 Decode it using Python:
 
 ```
-python3 -c "import base64; print(base64.b64decode('SFRCe1NjUjRNQkwzRF9WQl9TY3IxUFQxTkd9').decode())"
+python3 -c "import base64; print(base64.b64decode('SFRCe1NjUjRNQkwzXXXXXXXXXXXXXXXXXXXXXXXXXxUFQxTkd9').decode())"
 ```
 
 ## 8. Final Flag
 
 ```
-HTB{ScR4MBL3D_VB_Scr1PT1NG}
+HTB{ScR4MBL3D_XXXXXXXXXXXXXXXXX}
 ```
 
 ## 9. Key Takeaways
