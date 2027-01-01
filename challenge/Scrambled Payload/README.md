@@ -239,7 +239,7 @@ Repeating this process for all 36 positions reconstructs the hidden Base64 strin
 The reconstructed string is:
 
 ```
-SFRCe1NjUjRNQkwzRF9WQl9TY3IxUFQxTkd9
+SFRCe1NjUjRNQkwzXXXXXXXXXXXXXXXXXXXXXXXXXXXxUFQxTkd9
 ```
 
 Decode it using Python:
