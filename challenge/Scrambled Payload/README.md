@@ -128,3 +128,46 @@ print(decoded[:1500])
 ```
 
 This reveals another obfuscation layer containing multiple `Array()` decoding routines.
+
+## 4. Third Layer - Array Decoding
+
+The payload contains nine decoding blocks.
+
+Each block uses an arithmetic operation to decode an array of integers.
+
+Example:
+
+```
+d=""
+For i=0 To 267
+    d=d+Chr((Array(...)(i)+196) Mod 256)
+Next
+Execute d
+```
+
+The decoding operations include:
+
+|Operation|Decoding Formula|
+|---|---|
+|Addition|`(value + key) % 256`|
+|Multiplication|`(value * key) % 256`|
+|XOR|`value ^ key`|
+
+The nine blocks use these operations:
+
+```
+Block 1: +196
+Block 2: +241
+Block 3: *117
+Block 4: *65
+Block 5: *103
+Block 6: XOR 183
+Block 7: *33
+Block 8: *119
+Block 9: *23
+```
+
+These blocks reconstruct fragments of the actual VBScript.
+
+Importantly, `Execute d` should not be run. Instead, decode the arrays and save their resulting strings for static analysis.
+
