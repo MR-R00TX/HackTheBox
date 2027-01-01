@@ -102,4 +102,29 @@ open("stage1.vbs", "w").write(data)
 
 After decoding, the script reveals a Base64-encoded string stored in `A.text`.
 
+## 3. Second Layer - Base64 Decoding
 
+The decoded VBScript contains:
+
+```
+A.text = "ZD0iIjpmb3I..."
+```
+
+Extract and decode the Base64 content:
+
+```
+import re
+import base64
+
+data = open("stage1.vbs").read()
+
+match = re.search(r'A\.text\s*=\s*"([^"]+)"', data)
+
+decoded = base64.b64decode(match.group(1)).decode("latin1")
+
+open("layer2.txt", "w").write(decoded)
+
+print(decoded[:1500])
+```
+
+This reveals another obfuscation layer containing multiple `Array()` decoding routines.
